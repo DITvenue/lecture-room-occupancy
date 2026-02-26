@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lecture Room Occupancy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #000428);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+            color: white;
+            text-align: center;
+        }
+
+        @keyframes gradientMove {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+
+        h1 {
+            padding: 20px;
+            font-size: 28px;
+            color: #00f2ff;
+            text-shadow: 0 0 15px #00f2ff;
+        }
+
+        #currentTime {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+
+        .room {
+            background: #1b1f27;
+            margin: 12px;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,255,255,0.2);
+            transition: 0.3s;
+            animation: fadeIn 1s ease;
+        }
+
+        .room:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .free {
+            color: #00ff88;
+            font-weight: bold;
+            text-shadow: 0 0 8px #00ff88;
+        }
+
+        .occupied {
+            color: #ff3b3b;
+            font-weight: bold;
+            text-shadow: 0 0 8px #ff0000;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 5px #ff0000; }
+            50% { text-shadow: 0 0 20px #ff0000; }
+            100% { text-shadow: 0 0 5px #ff0000; }
+        }
+
+    </style>
+</head>
+<body>
+
+<h1>Lecture Room Occupancy</h1>
+<p id="currentTime"></p>
+<div id="rooms"></div>
+
+<script>
+
+var rooms = [
+"W-15","R 1-2","R 2-2","TT 8-2","C 2-2",
+"Engineering Lab","AI Lab","Robotics Room",
+"Power Systems Hall","Embedded Systems Room"
+];
+
+var scheduleGroups = [
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[1,4,9],
+[2,5,7],
+[0,6,8],
+[3,7,9],
+[2,4,6],
+[1,5,8],
+[0,3,9]
+];
+
+function displayRooms() {
+
+    var now = new Date();
+    var hours = now.getHours();
+    var minutes = now.getMinutes();
+
+    document.getElementById("currentTime").innerHTML =
+        "System Time: " + hours + ":" + (minutes < 10 ? "0"+minutes : minutes);
+
+    var slot = Math.floor(minutes / 10);
+    var groupIndex = slot % scheduleGroups.length;
+    var occupiedRooms = scheduleGroups[groupIndex];
+
+    var container = document.getElementById("rooms");
+    container.innerHTML = "";
+
+    for (var i = 0; i < rooms.length; i++) {
+
+        var status = "Free";
+        var statusClass = "free";
+
+        if (occupiedRooms.indexOf(i) !== -1) {
+            status = "Occupied";
+            statusClass = "occupied";
+        }
+
+        container.innerHTML +=
+            "<div class='room'>" +
+            "<h2>" + rooms[i] + "</h2>" +
+            "<p>Status: <span class='" + statusClass + "'>" + status + "</span></p>" +
+            "</div>";
+    }
+}
+
+displayRooms();
+setInterval(displayRooms, 600000);
+
+</script>
+
+</body>
+</html>
